@@ -39,6 +39,7 @@ namespace ShrineBag {
 		internal static ConfigEntry<bool> Megumin;
 
 		public void Awake() {
+			Log.Initialize(this.Logger);
 			Log.MeasureActionIfDebug("Register Settings", this.RegisterSettings);
 			this.TryRegisterRiskOfOptions();
 
@@ -86,7 +87,6 @@ namespace ShrineBag {
 				}
 
 				self.maxPurchaseCount = self.successfulPurchaseCount;
-
 				PurchaseInteraction interaction = self.GetComponent<PurchaseInteraction>();
 				interaction?.SetAvailable(false);
 
@@ -122,7 +122,7 @@ namespace ShrineBag {
 
 				spawnCardManager.ApplyWeightFactor(directorWeights, WeightFactor.Value);
 			} catch(Exception ex) {
-				this.Logger.LogWarning($"Couldn't apply Shrine of Chance Spawn Card weight factor: {ex}"
+				Log.Warning($"Couldn't apply Shrine of Chance Spawn Card weight factor: {ex}"
 #if DEBUG
 					+ $"\nGot WeightedSelection with {directorWeights.Count} Spawn Card choices:"
 					+ $"\n{string.Join("\n", directorWeights.choices.Select(c => $"* {c.weight} =?> ${c.value.cost} / {c.value.spawnCard.name}"))}"
@@ -150,7 +150,7 @@ namespace ShrineBag {
 				else if(spawnCardManager.Initialized)
 					spawnCardManager.ResetCreditCost();
 			} catch(Exception ex) {
-				this.Logger.LogError($"Failed to set Shrine of Chance Spawn Card credit cost: {ex}");
+				Log.Error($"Failed to set Shrine of Chance Spawn Card credit cost: {ex}");
 			} finally {
 				origPopulateScene(self);
 			}
@@ -184,7 +184,7 @@ namespace ShrineBag {
 
 				TheEvilCouncil.BeEvil(CouncilSize.Value);
 			} catch(Exception ex) {
-				this.Logger.LogError($"Failed to spawn {CouncilSize.Value} Shrines of Chance circle around player: {ex}");
+				Log.Error($"Failed to spawn {CouncilSize.Value} Shrines of Chance circle around player: {ex}");
 			}
 		}
 
@@ -234,7 +234,7 @@ namespace ShrineBag {
 
 				RiskOfOptionsCompatManager.AddCheckboxOption(Megumin);
 			} catch(Exception exception) {
-				this.Logger.LogWarning($"Could not register Risk of Options settings: {exception}");
+				Log.Warning($"Could not register Risk of Options settings: {exception}");
 			}
 		}
 	}
