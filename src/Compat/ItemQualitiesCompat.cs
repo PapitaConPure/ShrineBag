@@ -1,10 +1,12 @@
 ﻿using ItemQualities;
 using ItemQualities.Utilities.Extensions;
 using RoR2;
-using ShrineBag.Utils;
+using ShrineBag.Modules;
+using ShrineBag.Settings;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using static UnityEngine.RemoteConfigSettingsHelper;
 
 namespace ShrineBag.Compat {
 	internal class ItemQualitiesCompat {
@@ -16,7 +18,7 @@ namespace ShrineBag.Compat {
 		private static MethodInfo RefreshMaxPurchasesMethod = null;
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-		internal static bool HasQualityChanceDoll() {
+		public static bool HasQualityChanceDoll() {
 			CacheReflection();
 
 			ItemQualityGroup chanceDollQualityGroup = ItemQualitiesContent.ItemQualityGroups.ExtraShrineItem;
@@ -37,18 +39,76 @@ namespace ShrineBag.Compat {
 			return false;
 		}
 
+		public enum ShrineControlResult {
+			Kept,
+			GivenUp,
+			Failed,
+		}
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-		internal static bool TryRefreshQualityChanceDollMaxPurchases(ShrineChanceBehavior self) {
+		public static ShrineControlResult HandleDepletedShrine(ShrineChanceBehavior shrine, ShrineChanceBagMarket bagMarket, ref ShrineChanceBag bag) {
+			return ShrineChanceModule.QualityCompatStrat.Value switch {
+				ModSettings.QualityCompatStratType.DefaultToVanilla => TryGiveUpShrineToVanilla(shrine, bagMarket),
+				ModSettings.QualityCompatStratType.GenerateSpecialBag => TryKeepShrineWithSpecialBag(shrine, bagMarket, ref bag),
+				_ => ShrineControlResult.Failed,
+			};
+		}
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		private static ShrineControlResult TryGiveUpShrineToVanilla(ShrineChanceBehavior shrine, ShrineChanceBagMarket bagMarket) {
+			if(!TryRefreshQualityChanceDollMaxPurchases(shrine))
+				return ShrineControlResult.Failed;
+
+			bagMarket.Drop();
+			return ShrineControlResult.GivenUp;
+		}
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		private static ShrineControlResult TryKeepShrineWithSpecialBag(ShrineChanceBehavior shrine, ShrineChanceBagMarket bagMarket, ref ShrineChanceBag bag) {
+			int extraRewards = GetQualityChanceDollExtraRewards();
+
+			if(extraRewards == 0)
+				return ShrineControlResult.Failed;
+
+			bagMarket.CreateSpecialBag(extraRewards);
+			bag = bagMarket.CurrentBag;
+			return ShrineControlResult.Kept;
+		}
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		private static bool TryRefreshQualityChanceDollMaxPurchases(ShrineChanceBehavior shrine) {
 			CacheReflection();
 
-			ShrineChanceExtraStatsTracker shrineChanceExtraStatsTracker = self.GetComponent<ShrineChanceExtraStatsTracker>();
+			ShrineChanceExtraStatsTracker shrineChanceExtraStatsTracker = shrine.GetComponent<ShrineChanceExtraStatsTracker>();
 			if(shrineChanceExtraStatsTracker == null)
 				return false;
 
-			BaseMaxInteractionsField.SetValue(shrineChanceExtraStatsTracker, self.successfulPurchaseCount);
+			BaseMaxInteractionsField.SetValue(shrineChanceExtraStatsTracker, shrine.successfulPurchaseCount);
 			RefreshMaxPurchasesMethod.Invoke(shrineChanceExtraStatsTracker, null);
 
 			return true;
+		}
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		private static int GetQualityChanceDollExtraRewards() {
+			ItemQualityCounts totalCounts = ItemQualityCounts.zero;
+
+			foreach(PlayerCharacterMasterController playerMaster in PlayerCharacterMasterController.instances) {
+				if(!playerMaster.isConnected)
+					continue;
+
+				Inventory masterInventory = playerMaster.master?.inventory;
+				if(masterInventory == null)
+					continue;
+
+				totalCounts += masterInventory.GetItemCountsEffective(
+					ItemQualitiesContent.ItemQualityGroups.ExtraShrineItem);
+			}
+
+			return
+				1 * totalCounts.UncommonCount +
+				2 * totalCounts.RareCount +
+				3 * totalCounts.EpicCount +
+				5 * totalCounts.LegendaryCount;
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]

@@ -37,6 +37,19 @@ namespace ShrineBag {
 			this.outcomes = outcomes;
 		}
 
+		private ShrineChanceBag(bool[] outcomes) {
+			this.outcomes = outcomes;
+		}
+
+		public static ShrineChanceBag CreateSpecialBag(int rewardCount, int failureCount, ShrineChanceBagConfig config = null) {
+			bool[] outcomes = GenerateOutcomes(rewardCount, failureCount);
+			ShuffleOutcomes(outcomes, config?.RNG ?? new());
+			if(config != null && config.Trim)
+				TrimOutcomesEnd(ref outcomes);
+
+			return new(outcomes);
+		}
+
 		/// <summary>
 		/// Tries to get the next entry in the bag.
 		/// </summary>

@@ -30,10 +30,15 @@ namespace ShrineBag {
 		public bool IsDepleted => this.initialized && !this.infinite && this.currentBag.IsDepleted && this.usedBags >= this.totalBags;
 
 		/// <summary>
-		/// Whether the market was dropped in-game in favor of another implementation
+		/// Whether the market was dropped in-game in favor of another implementation.
 		/// (<see langword="true"/>) or not (<see langword="false"/>).
 		/// </summary>
 		public bool Dropped => this.dropped;
+
+		/// <summary>
+		/// The current bag being used by this market.
+		/// </summary>
+		public ShrineChanceBag CurrentBag => this.currentBag;
 
 		/// <summary>
 		/// Initializes the bag market based on the bags' configured rewards and failures and the market's configured generation settings.
@@ -74,7 +79,7 @@ namespace ShrineBag {
 		/// </summary>
 		/// <param name="bag">The obtained bag.</param>
 		/// <returns>Whether a usable bag could be obtained (<see langword="true"/>) or not (<see langword="false"/>).</returns>
-		internal bool TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) {
+		public bool TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) {
 			int configuredBagRewardCount = ShrineChanceModule.RewardCount.Value;
 			int configuredBagFailureCount = ShrineChanceModule.FailureCount.Value;
 			BagGenModeKey bagGenMode = ShrineChanceModule.BagGenMode.Value;
@@ -97,7 +102,7 @@ namespace ShrineBag {
 		/// Drops this bag market in-game in favor of another implementation.
 		/// </summary>
 		/// <remarks>Should only be done once.</remarks>
-		internal void Drop() {
+		public void Drop() {
 			if(this.dropped) {
 				Log.Error("Shrine of Chance Bag Market was already dropped before. This is probably an issue caused by another mod!");
 				return;
@@ -107,6 +112,21 @@ namespace ShrineBag {
 			this.initialized = false;
 			this.currentBag = null;
 			this.rng = null;
+		}
+
+		public void CreateSpecialBag(int rewardCount) {
+			int failureCount = this.GetSpecialBagFailureCount(rewardCount);
+			this.usedBags++;
+			this.totalBags++;
+			this.currentBag = ShrineChanceBag.CreateSpecialBag(rewardCount, failureCount, new(Trim: true));
+		}
+
+		private int GetSpecialBagFailureCount(int rewardCount) {
+			return ShrineChanceModule.QualityCompatBagFailureFillMode.Value switch {
+				ModSettings.QualityCompatSpecialBagFailureFillKey.Half => rewardCount,
+				ModSettings.QualityCompatSpecialBagFailureFillKey.Third => rewardCount / 2,
+				_ => ModSettings.FailureCount.Constraint.Clamp(ShrineChanceModule.FailureCount.Value),
+			};
 		}
 
 		/// <summary>

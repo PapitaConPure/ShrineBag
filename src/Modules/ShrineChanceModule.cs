@@ -75,19 +75,28 @@ namespace ShrineBag.Modules {
 			}
 
 			if(!bagMarket.TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) || !bag.TryDraw(out bool rewarded)) {
-				if(ItemQualitiesCompat.Installed
-				&& ItemQualitiesCompat.HasQualityChanceDoll()
-				&& ItemQualitiesCompat.TryRefreshQualityChanceDollMaxPurchases(self)) {
-					bagMarket.Drop();
-					origAddShrineStack(self, activator);
+				if(!ItemQualitiesCompat.Installed || !ItemQualitiesCompat.HasQualityChanceDoll()) {
+					panicAbort();
 					return;
 				}
 
-				self.maxPurchaseCount = self.successfulPurchaseCount;
-				PurchaseInteraction interaction = self.GetComponent<PurchaseInteraction>();
-				interaction?.SetAvailable(false);
+				switch(ItemQualitiesCompat.HandleDepletedShrine(self, bagMarket, ref bag)) {
+				case ItemQualitiesCompat.ShrineControlResult.GivenUp:
+					origAddShrineStack(self, activator);
+					return;
 
-				return;
+				case ItemQualitiesCompat.ShrineControlResult.Kept:
+					if(!bag.TryDraw(out rewarded)) {
+						panicAbort();
+						return;
+					}
+
+					break;
+
+				default:
+					panicAbort();
+					return;
+				}
 			}
 
 			float previousFailureChance = self.failureChance;
@@ -102,6 +111,12 @@ namespace ShrineBag.Modules {
 				origAddShrineStack(self, activator);
 			} finally {
 				self.failureChance = previousFailureChance;
+			}
+
+			void panicAbort() {
+				self.maxPurchaseCount = self.successfulPurchaseCount;
+				PurchaseInteraction interaction = self.GetComponent<PurchaseInteraction>();
+				interaction?.SetAvailable(false);
 			}
 		}
 
