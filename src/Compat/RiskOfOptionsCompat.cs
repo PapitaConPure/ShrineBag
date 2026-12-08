@@ -3,6 +3,8 @@ using BepInEx.Configuration;
 using System;
 using ConfigEntryExt;
 using System.Collections.Generic;
+using ShrineBag.Utils;
+
 
 #if RISK_OF_OPTIONS
 using RiskOfOptions;
