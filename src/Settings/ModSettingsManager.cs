@@ -1,5 +1,6 @@
 ﻿using ConfigEntryExt;
 using ShrineBag.Compat;
+using ShrineBag.Modules;
 using ShrineBag.Utils;
 using System;
 using System.Text.RegularExpressions;
@@ -28,18 +29,18 @@ namespace ShrineBag.Settings {
 			ModSettings.GiveStartupItems.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 
 			ShrineBagPlugin.Enabled         = ModSettings.Enabled.RegisterFor(plugin);
-			ShrineBagPlugin.RewardCount     = ModSettings.RewardCount.RegisterFor(plugin);
-			ShrineBagPlugin.FailureCount    = ModSettings.FailureCount.RegisterFor(plugin);
-			ShrineBagPlugin.BagGenMode      = ModSettings.BagGenMode.RegisterFor(plugin);
-			ShrineBagPlugin.BagGenCount     = ModSettings.BagGenCount.RegisterFor(plugin);
-			ShrineBagPlugin.OnlyTrimLastBag = ModSettings.OnlyTrimLastBag.RegisterFor(plugin);
+			ShrineChanceModule.RewardCount     = ModSettings.RewardCount.RegisterFor(plugin);
+			ShrineChanceModule.FailureCount    = ModSettings.FailureCount.RegisterFor(plugin);
+			ShrineChanceModule.BagGenMode      = ModSettings.BagGenMode.RegisterFor(plugin);
+			ShrineChanceModule.BagGenCount     = ModSettings.BagGenCount.RegisterFor(plugin);
+			ShrineChanceModule.OnlyTrimLastBag = ModSettings.OnlyTrimLastBag.RegisterFor(plugin);
 
-			ShrineBagPlugin.CreditsFactor = ModSettings.CreditsFactor.RegisterFor(plugin);
-			ShrineBagPlugin.WeightFactor  = ModSettings.WeightFactor.RegisterFor(plugin);
+			ShrineChanceModule.CreditsFactor = ModSettings.CreditsFactor.RegisterFor(plugin);
+			ShrineChanceModule.WeightFactor  = ModSettings.WeightFactor.RegisterFor(plugin);
 
-			ShrineBagPlugin.CouncilEnabled   = ModSettings.CouncilEnabled.RegisterFor(plugin);
-			ShrineBagPlugin.CouncilSize      = ModSettings.CouncilSize.RegisterFor(plugin);
-			ShrineBagPlugin.GiveStartupItems = ModSettings.GiveStartupItems.RegisterFor(plugin);
+			TestingModule.CouncilEnabled   = ModSettings.CouncilEnabled.RegisterFor(plugin);
+			TestingModule.CouncilSize      = ModSettings.CouncilSize.RegisterFor(plugin);
+			TestingModule.GiveStartupItems = ModSettings.GiveStartupItems.RegisterFor(plugin);
 
 			ShrineBagPlugin.Megumin = ModSettings.Megumin.RegisterFor(plugin);
 		}

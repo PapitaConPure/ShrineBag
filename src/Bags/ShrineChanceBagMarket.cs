@@ -1,4 +1,5 @@
-﻿using ShrineBag.Settings;
+﻿using ShrineBag.Modules;
+using ShrineBag.Settings;
 using ShrineBag.Utils;
 using System;
 using UnityEngine;
@@ -74,11 +75,11 @@ namespace ShrineBag {
 		/// <param name="bag">The obtained bag.</param>
 		/// <returns>Whether a usable bag could be obtained (<see langword="true"/>) or not (<see langword="false"/>).</returns>
 		internal bool TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) {
-			int configuredBagRewardCount = ShrineBagPlugin.RewardCount.Value;
-			int configuredBagFailureCount = ShrineBagPlugin.FailureCount.Value;
-			BagGenModeKey bagGenMode = ShrineBagPlugin.BagGenMode.Value;
-			int bagGenCount = ShrineBagPlugin.BagGenCount.Value;
-			bool onlyTrimLastBag = ShrineBagPlugin.OnlyTrimLastBag.Value;
+			int configuredBagRewardCount = ShrineChanceModule.RewardCount.Value;
+			int configuredBagFailureCount = ShrineChanceModule.FailureCount.Value;
+			BagGenModeKey bagGenMode = ShrineChanceModule.BagGenMode.Value;
+			int bagGenCount = ShrineChanceModule.BagGenCount.Value;
+			bool onlyTrimLastBag = ShrineChanceModule.OnlyTrimLastBag.Value;
 
 			if(!this.initialized)
 				this.Initialize(configuredBagRewardCount, configuredBagFailureCount, bagGenMode, bagGenCount, onlyTrimLastBag);
