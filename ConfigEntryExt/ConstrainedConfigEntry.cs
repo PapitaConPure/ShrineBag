@@ -8,15 +8,16 @@ namespace ConfigEntryExt {
 		string name,
 		string description,
 		TValue defaultValue,
-		TConstraint constraint
-	): ConfigEntryExt<TValue>(section, name, description, defaultValue)
+		TConstraint constraint,
+		SectionKeyPair? previousName = null
+	): ConfigEntryExt<TValue>(section, name, description, defaultValue, previousName)
 		where TValue : IComparable
 		where TConstraint : IEntryConstraint<TValue> {
 		public TConstraint Constraint { get; } = constraint;
 
-		public override ConfigEntry<TValue> RegisterFor(BaseUnityPlugin plugin)
+		protected override ConfigEntry<TValue> MaterializeAndBind(BaseUnityPlugin plugin)
 			=> plugin.Config.Bind(
 				this.Section, this.Name, this.Default,
-				new ConfigDescription(this.Description, this.Constraint.AcceptableValue));
+				new ConfigDescription(this.ModifiedDescription, this.Constraint.AcceptableValue));
 	}
 }
