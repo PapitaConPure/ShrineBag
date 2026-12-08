@@ -1,4 +1,5 @@
 ﻿using ShrineBag.Settings;
+using ShrineBag.Utils;
 using System;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace ShrineBag {
 		private bool infinite;
 		private bool onlyTrimLastBag;
 		private bool initialized;
+		private bool dropped;
 		private System.Random rng;
 
 		public enum BagGenModeKey {
@@ -25,6 +27,12 @@ namespace ShrineBag {
 		/// Whether the market ran out of usable bags (<see langword="true"/>) or not (<see langword="false"/>).
 		/// </summary>
 		public bool IsDepleted => this.initialized && !this.infinite && this.currentBag.IsDepleted && this.usedBags >= this.totalBags;
+
+		/// <summary>
+		/// Whether the market was dropped in-game in favor of another implementation
+		/// (<see langword="true"/>) or not (<see langword="false"/>).
+		/// </summary>
+		public bool Dropped => this.dropped;
 
 		/// <summary>
 		/// Initializes the bag market based on the bags' configured rewards and failures and the market's configured generation settings.
@@ -63,19 +71,15 @@ namespace ShrineBag {
 		/// <summary>
 		/// Obtains the current bag if it's not depleted, or tries to create a new bag otherwise.
 		/// </summary>
-		/// <param name="configuredBagRewardCount">The configured reward count.</param>
-		/// <param name="configuredBagFailureCount">The configured failure count.</param>
-		/// <param name="bagGenMode">The configured bag generation mode.</param>
-		/// <param name="bagGenCount">The configured bag generation count, for when the mode is set to <see cref="BagGenModeKey.Exact"/> or <see cref="BagGenModeKey.Random"/>.</param>
 		/// <param name="bag">The obtained bag.</param>
 		/// <returns>Whether a usable bag could be obtained (<see langword="true"/>) or not (<see langword="false"/>).</returns>
-		public bool TryGetUsableBag(
-			int configuredBagRewardCount,
-			int configuredBagFailureCount,
-			BagGenModeKey bagGenMode,
-			int bagGenCount,
-			bool onlyTrimLastBag,
-			out ShrineChanceBag bag) {
+		internal bool TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) {
+			int configuredBagRewardCount = Plugin.RewardCount.Value;
+			int configuredBagFailureCount = Plugin.FailureCount.Value;
+			BagGenModeKey bagGenMode = Plugin.BagGenMode.Value;
+			int bagGenCount = Plugin.BagGenCount.Value;
+			bool onlyTrimLastBag = Plugin.OnlyTrimLast.Value;
+
 			if(!this.initialized)
 				this.Initialize(configuredBagRewardCount, configuredBagFailureCount, bagGenMode, bagGenCount, onlyTrimLastBag);
 
@@ -86,6 +90,22 @@ namespace ShrineBag {
 
 			bag = this.currentBag;
 			return true;
+		}
+
+		/// <summary>
+		/// Drops this bag market in-game in favor of another implementation.
+		/// </summary>
+		/// <remarks>Should only be done once.</remarks>
+		internal void Drop() {
+			if(this.dropped) {
+				Log.Error("Shrine of Chance Bag Market was already dropped before. This is probably an issue caused by another mod!");
+				return;
+			}
+
+			this.dropped = true;
+			this.initialized = false;
+			this.currentBag = null;
+			this.rng = null;
 		}
 
 		/// <summary>

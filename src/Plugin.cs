@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using static ShrineBag.ShrineChanceBagMarket;
 using ConfigEntryExt;
+using ShrineBag.Compat;
 
 #if DEBUG
 using System.Linq;
@@ -19,6 +20,7 @@ namespace ShrineBag {
 	[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 	[NetworkCompatibility(CompatibilityLevel.NoNeedForSync, VersionStrictness.DifferentModVersionsAreOk)]
 	[BepInDependency("com.rune580.riskofoptions", BepInDependency.DependencyFlags.SoftDependency)]
+	[BepInDependency(ItemQualitiesCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 	public sealed class Plugin: BaseUnityPlugin {
 		internal static ConfigEntry<bool> Enabled;
 		internal static ConfigEntry<int> RewardCount;
@@ -69,9 +71,25 @@ namespace ShrineBag {
 			ShrineChanceBagMarket bagMarket = self.GetComponent<ShrineChanceBagMarket>()
 				?? self.gameObject.AddComponent<ShrineChanceBagMarket>();
 
+			if(bagMarket.Dropped) {
+				origAddShrineStack(self, activator);
+				return;
+			}
+
 			if(!bagMarket.TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) || !bag.TryDraw(out bool rewarded)) {
+				if(ItemQualitiesCompat.Installed
+				&& ItemQualitiesCompat.HasQualityChanceDoll()
+				&& ItemQualitiesCompat.TryRefreshQualityChanceDollMaxPurchases(self)) {
+					bagMarket.Drop();
+					origAddShrineStack(self, activator);
+					return;
+				}
+
+				self.maxPurchaseCount = self.successfulPurchaseCount;
+
 				PurchaseInteraction interaction = self.GetComponent<PurchaseInteraction>();
 				interaction?.SetAvailable(false);
+
 				return;
 			}
 

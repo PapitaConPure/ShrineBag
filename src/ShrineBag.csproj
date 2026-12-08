@@ -54,6 +54,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Reference Include="ItemQualities">
+			<HintPath>..\lib\ItemQualities-nstrip.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\ConfigEntryExt\ConfigEntryExt.csproj" />
 	</ItemGroup>
 
