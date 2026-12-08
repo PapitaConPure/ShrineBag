@@ -4,6 +4,6 @@
 			=> string.Join("\n", lines);
 
 		private static string Note(string note)
-			=> $"\n<style=cSub>{note}</style>";
+			=> $"\n<style=cSub>< ! > {note}</style>";
 	}
 }
