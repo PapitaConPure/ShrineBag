@@ -24,6 +24,11 @@ namespace ShrineBag.Settings {
 			ModSettings.CreditsFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.WeightFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 
+			if(ItemQualitiesCompat.Installed) {
+				ModSettings.QualityCompatStrat.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+				ModSettings.QualityCompatBagFailureFillMode.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			}
+
 			ModSettings.CouncilEnabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.CouncilSize.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.GiveStartupItems.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
@@ -38,6 +43,11 @@ namespace ShrineBag.Settings {
 			ShrineChanceModule.CreditsFactor = ModSettings.CreditsFactor.RegisterFor(plugin);
 			ShrineChanceModule.WeightFactor  = ModSettings.WeightFactor.RegisterFor(plugin);
 
+			if(ItemQualitiesCompat.Installed) {
+				ShrineChanceModule.QualityCompatStrat = ModSettings.QualityCompatStrat.RegisterFor(plugin);
+				ShrineChanceModule.QualityCompatBagFailureFillMode = ModSettings.QualityCompatBagFailureFillMode.RegisterFor(plugin);
+			}
+
 			TestingModule.CouncilEnabled   = ModSettings.CouncilEnabled.RegisterFor(plugin);
 			TestingModule.CouncilSize      = ModSettings.CouncilSize.RegisterFor(plugin);
 			TestingModule.GiveStartupItems = ModSettings.GiveStartupItems.RegisterFor(plugin);
@@ -46,18 +56,23 @@ namespace ShrineBag.Settings {
 		}
 
 		internal static void Cleanup() {
-			ModSettings.GiveStartupItems.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.CouncilSize.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.CouncilEnabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.GiveStartupItems.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CouncilSize.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CouncilEnabled.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 
-			ModSettings.WeightFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.CreditsFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			if(ItemQualitiesCompat.Installed) {
+				ModSettings.QualityCompatBagFailureFillMode.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+				ModSettings.QualityCompatStrat.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			}
 
-			ModSettings.OnlyTrimLastBag.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.BagGenCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.BagGenMode.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.FailureCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.RewardCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.WeightFactor.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CreditsFactor.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			ModSettings.OnlyTrimLastBag.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.BagGenCount.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.BagGenMode.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.FailureCount.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.RewardCount.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.Enabled.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 
 			DescriptionModifiers.Clear();
@@ -90,6 +105,11 @@ namespace ShrineBag.Settings {
 
 				RiskOfOptionsCompat.AddSliderOption(ModSettings.CreditsFactor, new(FormatString: "x{0:0.00}", Step: 0.01f));
 				RiskOfOptionsCompat.AddSliderOption(ModSettings.WeightFactor, new(FormatString: "x{0:0.00}", Step: 0.01f));
+
+				if(ItemQualitiesCompat.Installed) {
+					RiskOfOptionsCompat.AddChoiceOption(ModSettings.QualityCompatStrat);
+					RiskOfOptionsCompat.AddChoiceOption(ModSettings.QualityCompatBagFailureFillMode);
+				}
 
 				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.CouncilEnabled);
 				RiskOfOptionsCompat.AddSliderOption(ModSettings.CouncilSize);

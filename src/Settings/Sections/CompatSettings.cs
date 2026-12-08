@@ -7,7 +7,7 @@ namespace ShrineBag.Settings {
 			DefaultToVanilla,
 			GenerateSpecialBag,
 		}
-		public static readonly ConstrainedConfigEntry<QualityCompatStratType, ListEntryConstraint<QualityCompatStratType>> ItemQualityCompatStrat = new(
+		public static readonly ConstrainedConfigEntry<QualityCompatStratType, ListEntryConstraint<QualityCompatStratType>> QualityCompatStrat = new(
 			section: "Compatibility",
 			name: "(Quality) Strategy",
 			description: Paragraph(
@@ -26,7 +26,7 @@ namespace ShrineBag.Settings {
 			Third,
 			Follow,
 		}
-		public static readonly ConstrainedConfigEntry<QualityCompatSpecialBagFailureFillKey, ListEntryConstraint<QualityCompatSpecialBagFailureFillKey>> ItemQualityCompatSpecialBagFailureFillMode = new(
+		public static readonly ConstrainedConfigEntry<QualityCompatSpecialBagFailureFillKey, ListEntryConstraint<QualityCompatSpecialBagFailureFillKey>> QualityCompatBagFailureFillMode = new(
 			section: "Compatibility",
 			name: "(Quality) Failure Fill Mode",
 			description: Paragraph(

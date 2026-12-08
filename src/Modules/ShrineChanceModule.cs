@@ -1,6 +1,7 @@
 ﻿using BepInEx.Configuration;
 using RoR2;
 using ShrineBag.Compat;
+using ShrineBag.Settings;
 using ShrineBag.Testing;
 using ShrineBag.Utils;
 using System;
@@ -18,6 +19,9 @@ namespace ShrineBag.Modules {
 
 		internal static ConfigEntry<float> CreditsFactor;
 		internal static ConfigEntry<float> WeightFactor;
+
+		internal static ConfigEntry<ModSettings.QualityCompatStratType> QualityCompatStrat;
+		internal static ConfigEntry<ModSettings.QualityCompatSpecialBagFailureFillKey> QualityCompatBagFailureFillMode;
 
 		public static bool ModuleEnabled {
 			get;
