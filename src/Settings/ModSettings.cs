@@ -15,7 +15,7 @@ namespace ShrineBag.Settings {
 			name: "Total Rewards per Bag",
 			description: Paragraph(
 				"Number of prayers that give a reward, per bag.",
-				"=== You offer to the shrine and are rewarded! ==="),
+				"<style=cShrine>=== You offer to the shrine and are rewarded! ===</style>"),
 			defaultValue: 2,
 			constraint: new(Min: 1, Max: 20));
 
@@ -24,7 +24,7 @@ namespace ShrineBag.Settings {
 			name: "Max. Failures per Bag",
 			description: Paragraph(
 				"Number of prayers that give nothing, per bag.",
-				"=== You offer to the shrine, but gain nothing. ==="),
+				"<style=cShrine>=== You offer to the shrine, but gain nothing. ===</style>"),
 			defaultValue: 4,
 			constraint: new(Min: 0, Max: 20));
 
@@ -95,6 +95,12 @@ namespace ShrineBag.Settings {
 			description: "Number of members that constitute 'The Council'.",
 			defaultValue: 5,
 			constraint: new(Min: 3, Max: 12));
+
+		public static readonly ConfigEntryExt<bool> GiveStartupItems = new(
+			section: "Testing",
+			name: "Give Startup Items",
+			description: "Gives some items to players on stage 1 for testing purposes.",
+			defaultValue: false);
 
 		public static readonly ConfigEntryExt<bool> Megumin = new(
 			section: "Megumin",

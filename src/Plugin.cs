@@ -9,6 +9,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Networking;
 using static ShrineBag.ShrineChanceBagMarket;
+using ConfigEntryExt;
 
 #if DEBUG
 using System.Linq;
@@ -31,11 +32,12 @@ namespace ShrineBag {
 
 		internal static ConfigEntry<bool> CouncilEnabled;
 		internal static ConfigEntry<int> CouncilSize;
+		internal static ConfigEntry<bool> GiveStartupItems;
 
 		internal static ConfigEntry<bool> Megumin;
 
 		public void Awake() {
-			this.RegisterSettings();
+			Log.MeasureActionIfDebug("Register Settings", this.RegisterSettings);
 			this.TryRegisterRiskOfOptions();
 
 			On.RoR2.ShrineChanceBehavior.AddShrineStack += this.ShrineChanceBehavior_AddShrineStack;
@@ -43,16 +45,16 @@ namespace ShrineBag {
 			On.RoR2.SceneDirector.GenerateInteractableCardSelection += this.SceneDirector_GenerateInteractableCardSelection;
 			On.RoR2.VehicleSeat.OnPassengerExit += this.VehicleSeat_OnPassengerExit;
 
-#if DEBUG
-			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} loaded.");
-#endif
+			Log.Debug($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} loaded.");
 		}
 
 		public void OnDestroy() {
-			On.RoR2.ShrineChanceBehavior.AddShrineStack -= this.ShrineChanceBehavior_AddShrineStack;
-			On.RoR2.SceneDirector.PopulateScene -= this.SceneDirector_PopulateScene;
-			On.RoR2.SceneDirector.GenerateInteractableCardSelection -= this.SceneDirector_GenerateInteractableCardSelection;
 			On.RoR2.VehicleSeat.OnPassengerExit -= this.VehicleSeat_OnPassengerExit;
+			On.RoR2.SceneDirector.GenerateInteractableCardSelection -= this.SceneDirector_GenerateInteractableCardSelection;
+			On.RoR2.SceneDirector.PopulateScene -= this.SceneDirector_PopulateScene;
+			On.RoR2.ShrineChanceBehavior.AddShrineStack -= this.ShrineChanceBehavior_AddShrineStack;
+
+			DescriptionModifiers.Clear();
 		}
 
 		private void ShrineChanceBehavior_AddShrineStack(
@@ -67,21 +69,18 @@ namespace ShrineBag {
 			ShrineChanceBagMarket bagMarket = self.GetComponent<ShrineChanceBagMarket>()
 				?? self.gameObject.AddComponent<ShrineChanceBagMarket>();
 
-			if(!bagMarket.TryGetUsableBag(RewardCount.Value, FailureCount.Value, BagGenMode.Value, BagGenCount.Value, OnlyTrimLast.Value, out ShrineChanceBag bag)
-			|| !bag.TryDraw(out bool rewarded)) {
-				//Disable after using final entry from final bag, before another purchase can happen
+			if(!bagMarket.TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) || !bag.TryDraw(out bool rewarded)) {
 				PurchaseInteraction interaction = self.GetComponent<PurchaseInteraction>();
 				interaction?.SetAvailable(false);
 				return;
 			}
 
-			//Keep as vanilla/compatible as possible
 			float previousFailureChance = self.failureChance;
-
 			self.failureChance = rewarded ? -1f : 1f;
 
+			//Bag size and number of bags are not always deterministic, maxPurchaseCount must be dynamic
 			if(rewarded)
-				//Offset by +1 because it's set before orig increments successfulPurchaseCount
+				//Offset by +1 because orig will increment successfulPurchaseCount before checking
 				self.maxPurchaseCount = self.successfulPurchaseCount + (bagMarket.IsDepleted ? 1 : 2);
 
 			try {
@@ -142,18 +141,26 @@ namespace ShrineBag {
 		private void VehicleSeat_OnPassengerExit(On.RoR2.VehicleSeat.orig_OnPassengerExit origOnPassengerExit, VehicleSeat self, GameObject passenger) {
 			origOnPassengerExit(self, passenger);
 
-			if(!NetworkServer.active || self == null || passenger == null || !Enabled.Value || !CouncilEnabled.Value)
+			if(!NetworkServer.active || self == null || passenger == null || !Enabled.Value)
 				return;
 
+			CharacterBody passengerBody = self.currentPassengerBody ?? passenger.GetComponent<CharacterBody>();
+
+			if(passengerBody == null || !passengerBody.isPlayerControlled)
+				return;
+
+			if(Run.instance == null || Run.instance.stageClearCount != 0)
+				return;
+
+			if(CouncilEnabled.Value)
+				this.TrySpawnCouncil();
+
+			if(GiveStartupItems.Value)
+				StartupItems.GiveItems(passengerBody);
+		}
+
+		private void TrySpawnCouncil() {
 			try {
-				CharacterBody passengerBody = self.currentPassengerBody ?? passenger.GetComponent<CharacterBody>();
-
-				if(passengerBody == null || !passengerBody.isPlayerControlled)
-					return;
-
-				if(Run.instance == null || Run.instance.stageClearCount != 0)
-					return;
-
 				if(TheEvilCouncil.AlreadySpawned)
 					return;
 
@@ -164,6 +171,9 @@ namespace ShrineBag {
 		}
 
 		private void RegisterSettings() {
+			DescriptionModifiers.Register(d => d.Replace("<style=cShrine>", ""));
+			DescriptionModifiers.Register(d => d.Replace("</style>", ""));
+
 			Enabled      = ModSettings.Enabled.RegisterFor(this);
 			RewardCount  = ModSettings.RewardCount.RegisterFor(this);
 			FailureCount = ModSettings.FailureCount.RegisterFor(this);
@@ -174,8 +184,9 @@ namespace ShrineBag {
 			CreditsFactor = ModSettings.CreditsFactor.RegisterFor(this);
 			WeightFactor  = ModSettings.WeightFactor.RegisterFor(this);
 
-			CouncilEnabled = ModSettings.CouncilEnabled.RegisterFor(this);
-			CouncilSize    = ModSettings.CouncilSize.RegisterFor(this);
+			CouncilEnabled   = ModSettings.CouncilEnabled.RegisterFor(this);
+			CouncilSize      = ModSettings.CouncilSize.RegisterFor(this);
+			GiveStartupItems = ModSettings.GiveStartupItems.RegisterFor(this);
 
 			Megumin = ModSettings.Megumin.RegisterFor(this);
 		}
@@ -186,7 +197,7 @@ namespace ShrineBag {
 
 			try {
 				RiskOfOptionsCompatManager.SetModDescription(
-					"Makes Shrines of Chance use finite, shuffled bags instead of being fully random!");
+					"Configure finite, shuffled bag generation for Shrines of Chance!");
 				RiskOfOptionsCompatManager.SetModIcon(ModIcon.Load());
 
 				RiskOfOptionsCompatManager.AddCheckboxOption(Enabled);
@@ -201,6 +212,7 @@ namespace ShrineBag {
 
 				RiskOfOptionsCompatManager.AddCheckboxOption(CouncilEnabled);
 				RiskOfOptionsCompatManager.AddSliderOption(CouncilSize);
+				RiskOfOptionsCompatManager.AddCheckboxOption(GiveStartupItems);
 
 				RiskOfOptionsCompatManager.AddCheckboxOption(Megumin);
 			} catch(Exception exception) {
