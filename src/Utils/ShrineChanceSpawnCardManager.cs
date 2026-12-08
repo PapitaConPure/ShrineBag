@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-namespace ShrineBag {
+namespace ShrineBag.Utils {
 	/// <summary>
 	/// Represents a reduced Shrine of Chance Interactable Spawn Card (IRC) Manager
 	/// </summary>

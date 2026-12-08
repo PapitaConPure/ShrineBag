@@ -74,11 +74,11 @@ namespace ShrineBag {
 		/// <param name="bag">The obtained bag.</param>
 		/// <returns>Whether a usable bag could be obtained (<see langword="true"/>) or not (<see langword="false"/>).</returns>
 		internal bool TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) {
-			int configuredBagRewardCount = Plugin.RewardCount.Value;
-			int configuredBagFailureCount = Plugin.FailureCount.Value;
-			BagGenModeKey bagGenMode = Plugin.BagGenMode.Value;
-			int bagGenCount = Plugin.BagGenCount.Value;
-			bool onlyTrimLastBag = Plugin.OnlyTrimLast.Value;
+			int configuredBagRewardCount = ShrineBagPlugin.RewardCount.Value;
+			int configuredBagFailureCount = ShrineBagPlugin.FailureCount.Value;
+			BagGenModeKey bagGenMode = ShrineBagPlugin.BagGenMode.Value;
+			int bagGenCount = ShrineBagPlugin.BagGenCount.Value;
+			bool onlyTrimLastBag = ShrineBagPlugin.OnlyTrimLastBag.Value;
 
 			if(!this.initialized)
 				this.Initialize(configuredBagRewardCount, configuredBagFailureCount, bagGenMode, bagGenCount, onlyTrimLastBag);

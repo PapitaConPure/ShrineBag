@@ -9,7 +9,6 @@ using System;
 using UnityEngine;
 using UnityEngine.Networking;
 using static ShrineBag.ShrineChanceBagMarket;
-using ConfigEntryExt;
 using ShrineBag.Compat;
 
 #if DEBUG
@@ -19,15 +18,15 @@ using System.Linq;
 namespace ShrineBag {
 	[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 	[NetworkCompatibility(CompatibilityLevel.NoNeedForSync, VersionStrictness.DifferentModVersionsAreOk)]
-	[BepInDependency("com.rune580.riskofoptions", BepInDependency.DependencyFlags.SoftDependency)]
+	[BepInDependency(RiskOfOptionsCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 	[BepInDependency(ItemQualitiesCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
-	public sealed class Plugin: BaseUnityPlugin {
+	public sealed class ShrineBagPlugin: BaseUnityPlugin {
 		internal static ConfigEntry<bool> Enabled;
 		internal static ConfigEntry<int> RewardCount;
 		internal static ConfigEntry<int> FailureCount;
 		internal static ConfigEntry<BagGenModeKey> BagGenMode;
 		internal static ConfigEntry<int> BagGenCount;
-		internal static ConfigEntry<bool> OnlyTrimLast;
+		internal static ConfigEntry<bool> OnlyTrimLastBag;
 
 		internal static ConfigEntry<float> CreditsFactor;
 		internal static ConfigEntry<float> WeightFactor;
@@ -36,12 +35,18 @@ namespace ShrineBag {
 		internal static ConfigEntry<int> CouncilSize;
 		internal static ConfigEntry<bool> GiveStartupItems;
 
-		internal static ConfigEntry<bool> Megumin;
+		internal static ConfigEntry<ModSettings.Megu> Megumin;
+
+		private static ShrineBagPlugin instance;
+
+		public static ShrineBagPlugin Instance => instance;
 
 		public void Awake() {
+			SingletonHelper.Assign(ref instance, this);
+
 			Log.Initialize(this.Logger);
-			Log.MeasureActionIfDebug("Register Settings", this.RegisterSettings);
-			this.TryRegisterRiskOfOptions();
+			Log.MeasureActionIfDebug("Initialize Settings", ModSettingsManager.Initialize);
+			ModSettingsManager.TryInitializeRiskOfOptions();
 
 			On.RoR2.ShrineChanceBehavior.AddShrineStack += this.ShrineChanceBehavior_AddShrineStack;
 			On.RoR2.SceneDirector.PopulateScene += this.SceneDirector_PopulateScene;
@@ -57,7 +62,11 @@ namespace ShrineBag {
 			On.RoR2.SceneDirector.PopulateScene -= this.SceneDirector_PopulateScene;
 			On.RoR2.ShrineChanceBehavior.AddShrineStack -= this.ShrineChanceBehavior_AddShrineStack;
 
-			DescriptionModifiers.Clear();
+			ModSettingsManager.Cleanup();
+
+			Log.Debug($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up.");
+
+			SingletonHelper.Unassign(ref instance, this);
 		}
 
 		private void ShrineChanceBehavior_AddShrineStack(
@@ -185,56 +194,6 @@ namespace ShrineBag {
 				TheEvilCouncil.BeEvil(CouncilSize.Value);
 			} catch(Exception ex) {
 				Log.Error($"Failed to spawn {CouncilSize.Value} Shrines of Chance circle around player: {ex}");
-			}
-		}
-
-		private void RegisterSettings() {
-			DescriptionModifiers.Register(d => d.Replace("<style=cShrine>", ""));
-			DescriptionModifiers.Register(d => d.Replace("</style>", ""));
-
-			Enabled      = ModSettings.Enabled.RegisterFor(this);
-			RewardCount  = ModSettings.RewardCount.RegisterFor(this);
-			FailureCount = ModSettings.FailureCount.RegisterFor(this);
-			BagGenMode   = ModSettings.BagGenMode.RegisterFor(this);
-			BagGenCount  = ModSettings.BagGenCount.RegisterFor(this);
-			OnlyTrimLast = ModSettings.OnlyTrimLastBag.RegisterFor(this);
-
-			CreditsFactor = ModSettings.CreditsFactor.RegisterFor(this);
-			WeightFactor  = ModSettings.WeightFactor.RegisterFor(this);
-
-			CouncilEnabled   = ModSettings.CouncilEnabled.RegisterFor(this);
-			CouncilSize      = ModSettings.CouncilSize.RegisterFor(this);
-			GiveStartupItems = ModSettings.GiveStartupItems.RegisterFor(this);
-
-			Megumin = ModSettings.Megumin.RegisterFor(this);
-		}
-
-		private void TryRegisterRiskOfOptions() {
-			if(!RiskOfOptionsCompatManager.Enabled)
-				return;
-
-			try {
-				RiskOfOptionsCompatManager.SetModDescription(
-					"Configure finite, shuffled bag generation for Shrines of Chance!");
-				RiskOfOptionsCompatManager.SetModIcon(ModIcon.Load());
-
-				RiskOfOptionsCompatManager.AddCheckboxOption(Enabled);
-				RiskOfOptionsCompatManager.AddSliderOption(RewardCount);
-				RiskOfOptionsCompatManager.AddSliderOption(FailureCount);
-				RiskOfOptionsCompatManager.AddChoiceOption(BagGenMode);
-				RiskOfOptionsCompatManager.AddSliderOption(BagGenCount);
-				RiskOfOptionsCompatManager.AddCheckboxOption(OnlyTrimLast);
-
-				RiskOfOptionsCompatManager.AddSliderOption(CreditsFactor, new(FormatString: "x{0:0.00}", Step: 0.01f));
-				RiskOfOptionsCompatManager.AddSliderOption(WeightFactor, new(FormatString: "x{0:0.00}", Step: 0.01f));
-
-				RiskOfOptionsCompatManager.AddCheckboxOption(CouncilEnabled);
-				RiskOfOptionsCompatManager.AddSliderOption(CouncilSize);
-				RiskOfOptionsCompatManager.AddCheckboxOption(GiveStartupItems);
-
-				RiskOfOptionsCompatManager.AddCheckboxOption(Megumin);
-			} catch(Exception exception) {
-				Log.Warning($"Could not register Risk of Options settings: {exception}");
 			}
 		}
 	}

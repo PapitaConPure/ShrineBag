@@ -1,0 +1,108 @@
+﻿using ConfigEntryExt;
+using ShrineBag.Compat;
+using ShrineBag.Utils;
+using System;
+using System.Text.RegularExpressions;
+
+namespace ShrineBag.Settings {
+	internal class ModSettingsManager {
+		private static readonly Regex descModifierRegex = new(@"</?style(?:=[^>]*)?>", RegexOptions.Compiled);
+
+		internal static void Initialize() {
+			DescriptionModifiers.Register(description => descModifierRegex.Replace(description, ""));
+
+			ShrineBagPlugin plugin = ShrineBagPlugin.Instance;
+
+			ModSettings.Enabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.RewardCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.FailureCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.BagGenMode.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.BagGenCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.OnlyTrimLastBag.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			ModSettings.CreditsFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.WeightFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			ModSettings.CouncilEnabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CouncilSize.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.GiveStartupItems.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			ShrineBagPlugin.Enabled         = ModSettings.Enabled.RegisterFor(plugin);
+			ShrineBagPlugin.RewardCount     = ModSettings.RewardCount.RegisterFor(plugin);
+			ShrineBagPlugin.FailureCount    = ModSettings.FailureCount.RegisterFor(plugin);
+			ShrineBagPlugin.BagGenMode      = ModSettings.BagGenMode.RegisterFor(plugin);
+			ShrineBagPlugin.BagGenCount     = ModSettings.BagGenCount.RegisterFor(plugin);
+			ShrineBagPlugin.OnlyTrimLastBag = ModSettings.OnlyTrimLastBag.RegisterFor(plugin);
+
+			ShrineBagPlugin.CreditsFactor = ModSettings.CreditsFactor.RegisterFor(plugin);
+			ShrineBagPlugin.WeightFactor  = ModSettings.WeightFactor.RegisterFor(plugin);
+
+			ShrineBagPlugin.CouncilEnabled   = ModSettings.CouncilEnabled.RegisterFor(plugin);
+			ShrineBagPlugin.CouncilSize      = ModSettings.CouncilSize.RegisterFor(plugin);
+			ShrineBagPlugin.GiveStartupItems = ModSettings.GiveStartupItems.RegisterFor(plugin);
+
+			ShrineBagPlugin.Megumin = ModSettings.Megumin.RegisterFor(plugin);
+		}
+
+		internal static void Cleanup() {
+			ModSettings.GiveStartupItems.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CouncilSize.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CouncilEnabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			ModSettings.WeightFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.CreditsFactor.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			ModSettings.OnlyTrimLastBag.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.BagGenCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.BagGenMode.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.FailureCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.RewardCount.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.Enabled.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
+			DescriptionModifiers.Clear();
+		}
+
+		internal static void ConfigEntryExt_SettingMigrated(
+			object sender,
+			SectionKeyPair previous,
+			SectionKeyPair current) {
+			Log.Info($"Migrated setting from '{previous}' to '{current}'.");
+		}
+
+		public static bool TryInitializeRiskOfOptions() {
+			if(!RiskOfOptionsCompat.Installed)
+				return false;
+
+			Log.Debug("Risk Of Options is installed. Trying to initialize support...");
+
+			try {
+				RiskOfOptionsCompat.SetModDescription(
+					"Configure finite, shuffled bag generation and balancing tweaks for Shrines of Chance!");
+				RiskOfOptionsCompat.SetModIcon(ModIcon.Load());
+
+				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.Enabled);
+				RiskOfOptionsCompat.AddSliderOption(ModSettings.RewardCount);
+				RiskOfOptionsCompat.AddSliderOption(ModSettings.FailureCount);
+				RiskOfOptionsCompat.AddChoiceOption(ModSettings.BagGenMode);
+				RiskOfOptionsCompat.AddSliderOption(ModSettings.BagGenCount);
+				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.OnlyTrimLastBag);
+
+				RiskOfOptionsCompat.AddSliderOption(ModSettings.CreditsFactor, new(FormatString: "x{0:0.00}", Step: 0.01f));
+				RiskOfOptionsCompat.AddSliderOption(ModSettings.WeightFactor, new(FormatString: "x{0:0.00}", Step: 0.01f));
+
+				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.CouncilEnabled);
+				RiskOfOptionsCompat.AddSliderOption(ModSettings.CouncilSize);
+				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.GiveStartupItems);
+
+				RiskOfOptionsCompat.AddChoiceOption(ModSettings.Megumin);
+
+				Log.Debug("Risk Of Options support initialized!");
+				return true;
+			} catch(Exception ex) {
+				Log.Error(ex);
+				Log.Warning($"Could not register Risk of Options settings.");
+				return false;
+			}
+		}
+	}
+}
