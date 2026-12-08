@@ -54,6 +54,7 @@ At the start of each stage, a "Stage Director" is put in charge of spawning all 
 |------------------------|---------|---------|-------------|
 | Spawn The Council      | Evil    | Off     | Spawns ***'The Council'*** on stage 1. |
 | Council Size           | Integer | `5`     | Sets the number of members that make up ***'The Council'***. |
+| Give Startup Items     | Toggle  | Off     | Gives some items to players on stage 1. |
 
 ***'The Council'*** is an EVIL organization consisting of a configurable(*) circle of Shrines of Chance. ***EVIL***.
 
@@ -70,7 +71,7 @@ Megumin.
 * Discord: `papitaconpure` (please be nice or I'll cry)
 
 ## Compatibility notes
-From what I've tested: `hurleyapieaye-FasterChances` and `sylvie-ProactiveChanceDoll` work just fine.
+From what I've tested: `hurleyapieaye-FasterChances` and `sylvie-ProactiveChanceDoll` work just fine. I've implemented partial compatibility with `Goorakh-ItemQualities` (when the Shrine's bags are depleted, the Shrine will default to its vanilla behavior if any player holds a quality Chance Doll variant).
 
 I haven't really tested compatibility with mods that make Shrines of Chance infinite, but you can also use this mod for that. You just gotta configure it ("Bag Gen. Mode" = **Infinite**).
 
