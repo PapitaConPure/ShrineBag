@@ -1,9 +1,11 @@
 ﻿using RoR2;
+using ShrineBag.Compat;
 
 namespace ShrineBag.Testing {
 	internal static class StartupItems {
 		private static readonly ItemDef[] Items = [
 			DLC2Content.Items.ExtraShrineItem,
+			..ItemQualitiesCompat.Installed ? ItemQualitiesCompat.GetStartupItems() : [],
 		];
 
 		public static void GiveItems(CharacterBody body) {

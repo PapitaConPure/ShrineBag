@@ -1,6 +1,8 @@
 ﻿using ItemQualities;
 using ItemQualities.Utilities.Extensions;
 using RoR2;
+using ShrineBag.Utils;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -57,5 +59,11 @@ namespace ShrineBag.Compat {
 			RefreshMaxPurchasesMethod ??= typeof(ShrineChanceExtraStatsTracker).GetMethod("refreshMaxPurchases",
 				BindingFlags.Instance | BindingFlags.NonPublic);
 		}
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		internal static IEnumerable<ItemDef> GetStartupItems() {
+			for(QualityTier tier = 0; tier < QualityTier.Count; tier++)
+				yield return ItemQualitiesContent.ItemQualityGroups.ExtraShrineItem.GetItemDef(tier);
+		};
 	}
 }
