@@ -8,7 +8,7 @@ namespace ShrineBag.Settings {
 			name: "Credit Cost Multiplier",
 			description: Paragraph(
 				"You can scale the spawn cost of each shrine by a factor in relation to vanilla.",
-				Note("This may help with balance but it's usually better left untouched.")),
+				Note("This may help with balance but is usually better left untouched.")),
 			defaultValue: 1f,
 			constraint: new(Min: 0.1f, Max: 8f));
 
@@ -17,7 +17,7 @@ namespace ShrineBag.Settings {
 			name: "Weight Multiplier",
 			description: Paragraph(
 				"You can scale the weight (likelihood of being chosen over another interactable) of the shrines by a factor in relation to vanilla.",
-				Note("This may help with balance but it's usually better left untouched.")),
+				Note("This may help with balance but is usually better left untouched.")),
 			defaultValue: 1f,
 			constraint: new(Min: 0.1f, Max: 8f));
 	}
