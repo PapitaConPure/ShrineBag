@@ -28,7 +28,7 @@ namespace ShrineBag.Settings {
 			ModSettings.CouncilSize.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.GiveStartupItems.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 
-			ShrineBagPlugin.Enabled         = ModSettings.Enabled.RegisterFor(plugin);
+			ShrineBagPlugin.ModEnabled         = ModSettings.Enabled.RegisterFor(plugin);
 			ShrineChanceModule.RewardCount     = ModSettings.RewardCount.RegisterFor(plugin);
 			ShrineChanceModule.FailureCount    = ModSettings.FailureCount.RegisterFor(plugin);
 			ShrineChanceModule.BagGenMode      = ModSettings.BagGenMode.RegisterFor(plugin);

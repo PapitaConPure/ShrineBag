@@ -29,22 +29,22 @@ namespace ShrineBag.Modules {
 		public static void Initialize() {
 			OnSettingChanged();
 
-			ShrineBagPlugin.Enabled.SettingChanged += Enabled_SettingChanged;
-			CouncilEnabled.SettingChanged += Enabled_SettingChanged;
-			GiveStartupItems.SettingChanged += Enabled_SettingChanged;
-		}
-
-		private static void Enabled_SettingChanged(object sender, EventArgs e) => OnSettingChanged();
-
-		private static void OnSettingChanged() {
-			ModuleEnabled = ShrineBagPlugin.Enabled.Value
-				&& (CouncilEnabled.Value || GiveStartupItems.Value);
+			ShrineBagPlugin.ModEnabled.SettingChanged += ConfigEntry_SettingChanged;
+			CouncilEnabled.SettingChanged += ConfigEntry_SettingChanged;
+			GiveStartupItems.SettingChanged += ConfigEntry_SettingChanged;
 		}
 
 		public static void Cleanup() {
-			GiveStartupItems.SettingChanged -= Enabled_SettingChanged;
-			CouncilEnabled.SettingChanged -= Enabled_SettingChanged;
-			ShrineBagPlugin.Enabled.SettingChanged -= Enabled_SettingChanged;
+			GiveStartupItems.SettingChanged -= ConfigEntry_SettingChanged;
+			CouncilEnabled.SettingChanged -= ConfigEntry_SettingChanged;
+			ShrineBagPlugin.ModEnabled.SettingChanged -= ConfigEntry_SettingChanged;
+		}
+
+		private static void ConfigEntry_SettingChanged(object sender, EventArgs e) => OnSettingChanged();
+
+		private static void OnSettingChanged() {
+			ModuleEnabled = ShrineBagPlugin.ModEnabled.Value
+				&& (CouncilEnabled.Value || GiveStartupItems.Value);
 		}
 
 		private static void VehicleSeat_OnPassengerExit(

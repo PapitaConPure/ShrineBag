@@ -40,17 +40,17 @@ namespace ShrineBag.Modules {
 		public static void Initialize() {
 			OnSettingChanged();
 
-			ShrineBagPlugin.Enabled.SettingChanged += Enabled_SettingChanged;
-		}
-
-		private static void Enabled_SettingChanged(object sender, EventArgs e) => OnSettingChanged();
-
-		private static void OnSettingChanged() {
-			ModuleEnabled = ShrineBagPlugin.Enabled.Value;
+			ShrineBagPlugin.ModEnabled.SettingChanged += ConfigEntry_SettingChanged;
 		}
 
 		public static void Cleanup() {
-			ShrineBagPlugin.Enabled.SettingChanged -= Enabled_SettingChanged;
+			ShrineBagPlugin.ModEnabled.SettingChanged -= ConfigEntry_SettingChanged;
+		}
+
+		private static void ConfigEntry_SettingChanged(object sender, EventArgs e) => OnSettingChanged();
+
+		private static void OnSettingChanged() {
+			ModuleEnabled = ShrineBagPlugin.ModEnabled.Value;
 		}
 
 		private static void ShrineChanceBehavior_AddShrineStack(
