@@ -64,6 +64,6 @@ namespace ShrineBag.Compat {
 		internal static IEnumerable<ItemDef> GetStartupItems() {
 			for(QualityTier tier = 0; tier < QualityTier.Count; tier++)
 				yield return ItemQualitiesContent.ItemQualityGroups.ExtraShrineItem.GetItemDef(tier);
-		};
+		}
 	}
 }
