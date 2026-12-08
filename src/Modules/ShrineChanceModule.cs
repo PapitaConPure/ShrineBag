@@ -19,7 +19,7 @@ namespace ShrineBag.Modules {
 		internal static ConfigEntry<float> CreditsFactor;
 		internal static ConfigEntry<float> WeightFactor;
 
-		public static bool MainEnabled {
+		public static bool ModuleEnabled {
 			get;
 			set {
 				if(field == value)
@@ -46,7 +46,7 @@ namespace ShrineBag.Modules {
 		private static void Enabled_SettingChanged(object sender, EventArgs e) => OnSettingChanged();
 
 		private static void OnSettingChanged() {
-			MainEnabled = ShrineBagPlugin.Enabled.Value;
+			ModuleEnabled = ShrineBagPlugin.Enabled.Value;
 		}
 
 		public static void Cleanup() {
@@ -57,7 +57,7 @@ namespace ShrineBag.Modules {
 			On.RoR2.ShrineChanceBehavior.orig_AddShrineStack origAddShrineStack,
 			ShrineChanceBehavior self,
 			Interactor activator) {
-			if(!NetworkServer.active || self == null || !MainEnabled) {
+			if(!NetworkServer.active || self == null || !ModuleEnabled) {
 				origAddShrineStack(self, activator);
 				return;
 			}
@@ -109,7 +109,7 @@ namespace ShrineBag.Modules {
 			if(!NetworkServer.active
 			|| self == null
 			|| directorWeights == null
-			|| !MainEnabled
+			|| !ModuleEnabled
 			|| WeightFactor.Value.AboutEquals(1f, 0.01f))
 				return directorWeights;
 
@@ -140,7 +140,7 @@ namespace ShrineBag.Modules {
 				ShrineChanceSpawnCardManager spawnCardManager = self.GetComponent<ShrineChanceSpawnCardManager>()
 					?? self.gameObject.AddComponent<ShrineChanceSpawnCardManager>();
 
-				if(MainEnabled && !CreditsFactor.Value.AboutEquals(1f, 0.01f))
+				if(ModuleEnabled && !CreditsFactor.Value.AboutEquals(1f, 0.01f))
 					spawnCardManager.ApplyCreditCostFactor(CreditsFactor.Value);
 				else if(spawnCardManager.Initialized)
 					spawnCardManager.ResetCreditCost();
