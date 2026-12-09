@@ -11,6 +11,7 @@ namespace ShrineBag.Settings {
 
 		internal static void Initialize() {
 			DescriptionModifiers.Register(description => descModifierRegex.Replace(description, ""));
+			DescriptionModifiers.Register(description => description.Replace("< ! > ", ""));
 
 			ShrineBagPlugin plugin = ShrineBagPlugin.Instance;
 
