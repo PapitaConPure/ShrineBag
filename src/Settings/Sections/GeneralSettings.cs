@@ -61,7 +61,7 @@ namespace ShrineBag.Settings {
 			section: "General",
 			name: "Only Trim Last Bag",
 			description: Paragraph(
-				"Bags can be <style=cIsUtility>trimmed</style> so that their last <style=cShrine>outcome</style> is always a <style=cIsHealing>reward</style>.",
+				"Bags can be <style=cIsUtility>trimmed</style> so that their last outcome is always a <style=cShrine>reward</style>.",
 				"",
 				"* When <style=cUserSetting>enabled</style>, only the <style=cIsUtility>final bag</style> is trimmed. This can result in <style=cDeath>wider gaps</style> between rewards.",
 				"* When <style=cUserSetting>disabled</style>, <style=cIsUtility>every bag</style> is trimmed. This makes in-between bags that would otherwise end with one or more failures <style=cIsHealing>smaller</style>.",
