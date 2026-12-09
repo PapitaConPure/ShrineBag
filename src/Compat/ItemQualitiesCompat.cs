@@ -6,7 +6,6 @@ using ShrineBag.Settings;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using static UnityEngine.RemoteConfigSettingsHelper;
 
 namespace ShrineBag.Compat {
 	internal class ItemQualitiesCompat {
@@ -44,11 +43,12 @@ namespace ShrineBag.Compat {
 			GivenUp,
 			Failed,
 		}
+
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static ShrineControlResult HandleDepletedShrine(ShrineChanceBehavior shrine, ShrineChanceBagMarket bagMarket, ref ShrineChanceBag bag) {
 			return ShrineChanceModule.QualityCompatStrat.Value switch {
-				ModSettings.QualityCompatStratType.DefaultToVanilla => TryGiveUpShrineToVanilla(shrine, bagMarket),
-				ModSettings.QualityCompatStratType.GenerateSpecialBag => TryKeepShrineWithSpecialBag(shrine, bagMarket, ref bag),
+				ModSettings.QualityCompatStratType.BackToVanilla => TryGiveUpShrineToVanilla(shrine, bagMarket),
+				ModSettings.QualityCompatStratType.UseSpecialBag => TryKeepShrineWithSpecialBag(bagMarket, ref bag),
 				_ => ShrineControlResult.Failed,
 			};
 		}
@@ -63,7 +63,7 @@ namespace ShrineBag.Compat {
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-		private static ShrineControlResult TryKeepShrineWithSpecialBag(ShrineChanceBehavior shrine, ShrineChanceBagMarket bagMarket, ref ShrineChanceBag bag) {
+		private static ShrineControlResult TryKeepShrineWithSpecialBag(ShrineChanceBagMarket bagMarket, ref ShrineChanceBag bag) {
 			int extraRewards = GetQualityChanceDollExtraRewards();
 
 			if(extraRewards == 0)

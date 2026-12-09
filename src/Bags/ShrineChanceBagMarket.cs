@@ -116,13 +116,21 @@ namespace ShrineBag {
 
 		public void CreateSpecialBag(int rewardCount) {
 			int failureCount = this.GetSpecialBagFailureCount(rewardCount);
+
 			this.usedBags++;
 			this.totalBags++;
-			this.currentBag = ShrineChanceBag.CreateSpecialBag(rewardCount, failureCount, new(Trim: true));
+			this.currentBag = new(
+				rewardCount,
+				failureCount,
+				config: new(
+					RNG: this.rng,
+					Trim: true,
+					NoClamp: true));
 		}
 
 		private int GetSpecialBagFailureCount(int rewardCount) {
 			return ShrineChanceModule.QualityCompatBagFailureFillMode.Value switch {
+				ModSettings.QualityCompatSpecialBagFailureFillKey.None => 0,
 				ModSettings.QualityCompatSpecialBagFailureFillKey.Half => rewardCount,
 				ModSettings.QualityCompatSpecialBagFailureFillKey.Third => rewardCount / 2,
 				_ => ModSettings.FailureCount.Constraint.Clamp(ShrineChanceModule.FailureCount.Value),
@@ -147,7 +155,7 @@ namespace ShrineBag {
 			this.currentBag = new(
 				configuredBagRewardCount,
 				configuredBagFailureCount,
-				new(
+				config: new(
 					RNG: this.rng,
 					Trim: shouldTrim));
 

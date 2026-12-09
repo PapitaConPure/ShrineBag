@@ -24,10 +24,16 @@ namespace ShrineBag {
 		/// </summary>
 		public int Capacity => this.outcomes.Length;
 
-		public record ShrineChanceBagConfig(Random RNG = null, bool Trim = false);
+		public record ShrineChanceBagConfig(Random RNG = null, bool Trim = false, bool NoClamp = false);
+		/// <summary>
+		/// Creates a new bag of outcomes with the specified number of rewards and failures.
+		/// </summary>
+		/// <param name="configuredRewardCount"></param>
+		/// <param name="configuredFailureCount"></param>
+		/// <param name="config"></param>
 		public ShrineChanceBag(int configuredRewardCount, int configuredFailureCount, ShrineChanceBagConfig config = null) {
-			int rewardCount = ModSettings.RewardCount.Constraint.Clamp(configuredRewardCount);
-			int failureCount = ModSettings.FailureCount.Constraint.Clamp(configuredFailureCount);
+			int rewardCount = config?.NoClamp == true ? configuredRewardCount : ModSettings.RewardCount.Constraint.Clamp(configuredRewardCount);
+			int failureCount = config?.NoClamp == true ? configuredFailureCount : ModSettings.FailureCount.Constraint.Clamp(configuredFailureCount);
 
 			bool[] outcomes = GenerateOutcomes(rewardCount, failureCount);
 			ShuffleOutcomes(outcomes, config?.RNG ?? new());
@@ -35,19 +41,6 @@ namespace ShrineBag {
 				TrimOutcomesEnd(ref outcomes);
 
 			this.outcomes = outcomes;
-		}
-
-		private ShrineChanceBag(bool[] outcomes) {
-			this.outcomes = outcomes;
-		}
-
-		public static ShrineChanceBag CreateSpecialBag(int rewardCount, int failureCount, ShrineChanceBagConfig config = null) {
-			bool[] outcomes = GenerateOutcomes(rewardCount, failureCount);
-			ShuffleOutcomes(outcomes, config?.RNG ?? new());
-			if(config != null && config.Trim)
-				TrimOutcomesEnd(ref outcomes);
-
-			return new(outcomes);
 		}
 
 		/// <summary>
