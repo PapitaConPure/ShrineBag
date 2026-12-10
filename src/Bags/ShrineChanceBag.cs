@@ -24,6 +24,8 @@ namespace ShrineBag {
 		/// </summary>
 		public int Capacity => this.outcomes.Length;
 
+		public bool IsSpecial { get; init; }
+
 		public record ShrineChanceBagConfig(Random RNG = null, bool Trim = false, bool NoClamp = false);
 		/// <summary>
 		/// Creates a new bag of outcomes with the specified number of rewards and failures.

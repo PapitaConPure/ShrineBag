@@ -125,7 +125,9 @@ namespace ShrineBag {
 				config: new(
 					RNG: this.rng,
 					Trim: true,
-					NoClamp: true));
+					NoClamp: true)) {
+				IsSpecial = true,
+			};
 		}
 
 		private int GetSpecialBagFailureCount(int rewardCount) {

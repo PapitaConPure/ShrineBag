@@ -103,9 +103,17 @@ namespace ShrineBag.Modules {
 			self.failureChance = rewarded ? -1f : 1f;
 
 			//Bag size and number of bags are not always deterministic, maxPurchaseCount must be dynamic
-			if(rewarded)
+			if(rewarded) {
 				//Offset by +1 because orig will increment successfulPurchaseCount before checking
 				self.maxPurchaseCount = self.successfulPurchaseCount + (bagMarket.IsDepleted ? 1 : 2);
+
+				if(ItemQualitiesCompat.Installed
+				&& ItemQualitiesCompat.HasQualityChanceDoll()
+				&& bagMarket.IsDepleted
+				&& !bag.IsSpecial)
+					self.maxPurchaseCount++;
+			}
+
 
 			try {
 				origAddShrineStack(self, activator);
