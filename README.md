@@ -71,9 +71,28 @@ Megumin.
 * Discord: `papitaconpure` (please be nice or I'll cry)
 
 ## Compatibility notes
-From what I've tested: `hurleyapieaye-FasterChances` and `sylvie-ProactiveChanceDoll` work just fine. I've implemented partial compatibility with `Goorakh-ItemQualities` (when the Shrine's bags are depleted, the Shrine will default to its vanilla behavior if any player holds a quality Chance Doll variant).
+From what I've tested: `hurleyapieaye-FasterChances` and `sylvie-ProactiveChanceDoll` work just fine.
 
 I haven't really tested compatibility with mods that make Shrines of Chance infinite, but you can also use this mod for that. You just gotta configure it ("Bag Gen. Mode" = **Infinite**).
+
+### Quality Mod
+I've implemented some degree of compatibility with `Goorakh-ItemQualities`. This is configurable.
+
+| Name                            | Type   | Default       | Description |
+|---------------------------------|--------|---------------|-------------|
+| (Quality) Strategy              | Choice | UseSpecialBag | Determines the strategy to adopt for compatibility. See full explanation below. |
+| (Quality) Bag Failure Fill Mode | Choice | Half          | Determines how the *special compatibility bag* be filled with failure outcomes, if used. See full explanation below. |
+
+If any player holds a quality Chance Doll and a shrine's bags are depleted, the mod will proceed with one of these two compatibility strategies for the additional rewards:
+* **BackToVanilla**: the shrine will return to its vanilla behavior, meaning following purchases will be completely random instead of pulled from a shuffled, finite bag.
+* **UseSpecialBag** the shrine will summon a *special compatibility bag* which contains the exact number of additional rewards granted by combined quality Chance Dolls.
+
+#### Bag Failure Fill Mode
+The *special compatibility bag* can also contain failure outcomes, and it will always be *trimmed*-type bag. This is determined by the "Bag Failure Fill Mode" setting:
+* **None**: no failure outcomes included. The bag will be full of rewards.
+* **Half**: same amount of reward and failure outcomes. The bag will be half-reward, half-failure.
+* **Third**: an amount equal to half the rewards will get added as failures. The bag will contain two thirds of rewards and one third of failures.
+* **Follow**: the bag will follow the configured \"Max. Failures per Bag\" setting, as normal bags do.
 
 ### Nerd
 The hook calls the original `ShrineChanceBehavior.AddShrineStack` method, temporarily forcing the `On.RoR2.ShrineChanceBehavior.failureChance` threshold. It also needs to update and persist `On.RoR2.ShrineChanceBehavior.maxPurchaseCount` to match the configured total reward count. This should preserve the functionality of most hooks that call the original method (maybe).
@@ -81,7 +100,7 @@ The hook calls the original `ShrineChanceBehavior.AddShrineStack` method, tempor
 Any mod that replaces `AddShrineStack`, bypasses the vanilla failure check, changes `failureChance` in a weird way, or depends on `maxPurchaseCount` in a peculiar way may still conflict.
 
 ## Changelog
-Read the thing on [Thunderstore](https://thunderstore.io/c/riskofrain2/p/PapitaConPure/ShrineBag/changelog) or [GitHub](https://github.com/PapitaConPure/ShrineBag/blob/master/CHANGELOG.md). Should be the same on both places unless I'm currently doing something on GitHub (never?????????)
+Read the thing on [Thunderstore](https://thunderstore.io/c/riskofrain2/p/PapitaConPure/ShrineBag/changelog) or [GitHub](https://github.com/PapitaConPure/ShrineBag/blob/master/CHANGELOG.md).
 
 ## Additional Info
 Build info [here](https://github.com/PapitaConPure/ShrineBag/blob/master/wik/build.md).
