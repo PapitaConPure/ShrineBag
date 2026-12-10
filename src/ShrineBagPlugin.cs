@@ -9,6 +9,7 @@ using ShrineBag.Modules;
 namespace ShrineBag {
 	[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 	[NetworkCompatibility(CompatibilityLevel.NoNeedForSync, VersionStrictness.DifferentModVersionsAreOk)]
+	[BepInDependency("com.papitaconpure.bepinextypedconfig", BepInDependency.DependencyFlags.HardDependency)]
 	[BepInDependency(RiskOfOptionsCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 	[BepInDependency(ItemQualitiesCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 	public sealed class ShrineBagPlugin: BaseUnityPlugin {

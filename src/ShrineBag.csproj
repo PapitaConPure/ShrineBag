@@ -54,14 +54,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Reference Include="ConfigEntryExt">
+			<HintPath>..\lib\ConfigEntryExt-nstrip.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
 		<Reference Include="ItemQualities">
 			<HintPath>..\lib\ItemQualities-nstrip.dll</HintPath>
 			<Private>true</Private>
 		</Reference>
-	</ItemGroup>
-
-	<ItemGroup>
-		<ProjectReference Include="..\ConfigEntryExt\ConfigEntryExt.csproj" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(EnableRiskOfOptions)' == 'true'">
