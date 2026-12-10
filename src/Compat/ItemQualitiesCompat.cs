@@ -3,6 +3,7 @@ using ItemQualities.Utilities.Extensions;
 using RoR2;
 using ShrineBag.Modules;
 using ShrineBag.Settings;
+using ShrineBag.Utils;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -66,11 +67,16 @@ namespace ShrineBag.Compat {
 		private static ShrineControlResult TryKeepShrineWithSpecialBag(ShrineChanceBagMarket bagMarket, ref ShrineChanceBag bag) {
 			int extraRewards = GetQualityChanceDollExtraRewards();
 
+			Log.Debug($"Extra rewards = {extraRewards}");
+
 			if(extraRewards == 0)
 				return ShrineControlResult.Failed;
 
 			bagMarket.CreateSpecialBag(extraRewards);
 			bag = bagMarket.CurrentBag;
+
+			Log.Debug($"Bag capacity = {bag.Capacity}");
+
 			return ShrineControlResult.Kept;
 		}
 
