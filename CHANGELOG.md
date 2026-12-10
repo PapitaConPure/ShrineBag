@@ -1,3 +1,9 @@
+### v1.2.5
+* Added ItemQualities compatibility settings.
+* Added a new compatibility strategy for ItemQualities: "UseSpecialBag".
+* Improve settings with colors!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* Also improve settings with better wording I guess.................
+
 ### v1.2.4
 * Implemented partial ItemQualities compatibility, related to Chance Doll quality variants.
 * Added some testing settings.
