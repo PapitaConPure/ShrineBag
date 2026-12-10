@@ -34,8 +34,9 @@ namespace ShrineBag.Settings {
 			section: "General",
 			name: "Bag Gen. Mode",
 			description: Paragraph(
-				"Determines how many bags of <style=cShrine>outcomes</style> each shrine holds. Works together with \"<style=cUserSetting>Bag Gen. Count</style>\".",
-				"When a bag is depleted, the shrine uses the next bag if one is available.",
+				"Determines how many bags each shrine holds. Works together with \"<style=cUserSetting>Bag Gen. Count</style>\".",
+				"",
+				"When a bag is depleted, the shrine throws it away and uses the next bag if one is available.",
 				"",
 				"Let <style=cIsUtility>N</style> be the configured \"<style=cUserSetting>Bag Gen. Count</style>\":",
 				"* <style=cUserSetting>Exact</style>: each shrine holds exactly <style=cIsUtility>N</style> bags.",
@@ -49,8 +50,10 @@ namespace ShrineBag.Settings {
 			name: "Bag Gen. Count",
 			description: Paragraph(
 				"Sets the number of bags used by \"<style=cUserSetting>Bag Gen. Mode</style>\".",
-				"When a bag is depleted, the shrine uses the next bag if one is available.",
 				"",
+				"When a bag is depleted, the shrine throws it away and uses the next bag if one is available.",
+				"",
+				"Based on the configured \"<style=cUserSetting>Bag Gen. Mode</style>\":",
 				"* <style=cUserSetting>Exact</style>: each shrine holds <style=cIsUtility>exactly</style> this many bags.",
 				"* <style=cUserSetting>Random</style>: each shrine <style=cIsUtility>randomly</style> holds up to this many bags.",
 				"* <style=cUserSetting>Infinite</style>: <style=cDeath>this value has no effect</style>."),
@@ -61,7 +64,7 @@ namespace ShrineBag.Settings {
 			section: "General",
 			name: "Only Trim Last Bag",
 			description: Paragraph(
-				"Bags can be <style=cIsUtility>trimmed</style> so that their last outcome is always a <style=cShrine>reward</style>.",
+				"Bags can be <style=cIsUtility>trimmed</style> so that their last outcome is <style=cIsHealing>always a reward</style>.",
 				"",
 				"* When <style=cUserSetting>enabled</style>, only the <style=cIsUtility>final bag</style> is trimmed. This can result in <style=cDeath>wider gaps</style> between rewards.",
 				"* When <style=cUserSetting>disabled</style>, <style=cIsUtility>every bag</style> is trimmed. This makes in-between bags that would otherwise end with one or more failures <style=cIsHealing>smaller</style>.",
