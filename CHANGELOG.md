@@ -1,3 +1,6 @@
+### v1.2.6
+* Added `PapitaConPure-PapitaConfigPack` dependency for config stuff.
+
 ### v1.2.5
 * Added ItemQualities compatibility settings.
 * Added a new compatibility strategy for ItemQualities: "UseSpecialBag".
