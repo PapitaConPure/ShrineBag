@@ -76,7 +76,7 @@ namespace ShrineBag.Modules {
 
 			if(!bagMarket.TryGetUnfinishedOrNextBag(out ShrineChanceBag bag) || !bag.TryDraw(out bool rewarded)) {
 				if(!ItemQualitiesCompat.Installed || !ItemQualitiesCompat.HasQualityChanceDoll()) {
-					panicAbort();
+					panicDisableShrine();
 					return;
 				}
 
@@ -87,14 +87,14 @@ namespace ShrineBag.Modules {
 
 				case ItemQualitiesCompat.ShrineControlResult.Kept:
 					if(!bag.TryDraw(out rewarded)) {
-						panicAbort();
+						panicDisableShrine();
 						return;
 					}
 
 					break;
 
 				default:
-					panicAbort();
+					panicDisableShrine();
 					return;
 				}
 			}
@@ -113,7 +113,7 @@ namespace ShrineBag.Modules {
 				self.failureChance = previousFailureChance;
 			}
 
-			void panicAbort() {
+			void panicDisableShrine() {
 				self.maxPurchaseCount = self.successfulPurchaseCount;
 				PurchaseInteraction interaction = self.GetComponent<PurchaseInteraction>();
 				interaction?.SetAvailable(false);
